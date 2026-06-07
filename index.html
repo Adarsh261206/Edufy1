@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edufy – Student Management Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #060a12;
+    --bg2: #0b1120;
+    --bg3: #111827;
+    --surface: rgba(255,255,255,0.04);
+    --surface2: rgba(255,255,255,0.07);
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0f4ff;
+    --text2: #8a97b0;
+    --text3: #5a6680;
+    --amber: #f5a623;
+    --amber2: #ffbe5c;
+    --amber-dim: rgba(245,166,35,0.12);
+    --amber-glow: rgba(245,166,35,0.25);
+    --blue: #3b82f6;
+    --blue-dim: rgba(59,130,246,0.12);
+    --teal: #06b6d4;
+    --teal-dim: rgba(6,182,212,0.1);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 8px 32px rgba(0,0,0,0.4);
+    --shadow-lg: 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  /* ── NOISE TEXTURE ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.5;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 0 5vw;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    backdrop-filter: blur(20px);
+    background: rgba(6,10,18,0.8);
+    border-bottom: 1px solid var(--border);
+    transition: background 0.3s;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--text);
+    text-decoration: none;
+    letter-spacing: -0.02em;
+  }
+
+  .logo-icon {
+    width: 34px;
+    height: 34px;
+    background: linear-gradient(135deg, var(--amber), #e8890f);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    box-shadow: 0 4px 14px var(--amber-glow);
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--text2);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: color 0.2s;
+    letter-spacing: 0.01em;
+  }
+
+  .nav-links a:hover { color: var(--text); }
+
+  .nav-cta {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 20px;
+    border-radius: 9px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-family: 'Sora', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    letter-spacing: 0.01em;
+    border: none;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text2);
+    border: 1px solid var(--border2);
+  }
+  .btn-ghost:hover {
+    color: var(--text);
+    background: var(--surface2);
+    border-color: rgba(255,255,255,0.2);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--amber), #e8890f);
+    color: #0a0600;
+    box-shadow: 0 4px 20px var(--amber-glow);
+  }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 28px rgba(245,166,35,0.4);
+  }
+
+  .btn-large {
+    padding: 14px 28px;
+    font-size: 0.95rem;
+    border-radius: 12px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 120px 5vw 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Background orbs */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    animation: drift 8s ease-in-out infinite alternate;
+  }
+  .orb-1 {
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(245,166,35,0.15) 0%, transparent 70%);
+    top: -100px; left: -100px;
+    animation-delay: 0s;
+  }
+  .orb-2 {
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(59,130,246,0.12) 0%, transparent 70%);
+    bottom: 0; right: -50px;
+    animation-delay: -3s;
+  }
+  .orb-3 {
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(6,182,212,0.1) 0%, transparent 70%);
+    top: 40%; left: 60%;
+    animation-delay: -5s;
+  }
+
+  @keyframes drift {
+    0% { transform: translate(0,0) scale(1); }
+    100% { transform: translate(30px,20px) scale(1.05); }
+  }
+
+  /* Grid lines */
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 20%, transparent 80%);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    background: var(--amber-dim);
+    border: 1px solid rgba(245,166,35,0.25);
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--amber2);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .badge-dot {
+    width: 6px; height: 6px;
+    background: var(--amber);
+    border-radius: 50%;
+    box-shadow: 0 0 6px var(--amber);
+    animation: pulse 2s ease infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(0.8); }
+  }
+
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.8rem, 7vw, 5.5rem);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    max-width: 900px;
+    margin: 0 auto 24px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    background: linear-gradient(135deg, var(--amber), var(--amber2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    color: var(--text2);
+    max-width: 520px;
+    margin: 0 auto 44px;
+    font-weight: 400;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 80px;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  /* Dashboard mockup */
+  .mockup-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    animation: fadeUp 0.8s 0.5s ease both;
+  }
+
+  .mockup-glow {
+    position: absolute;
+    inset: -40px;
+    background: radial-gradient(ellipse 80% 50% at 50% 100%, rgba(245,166,35,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .mockup {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg), 0 0 0 1px rgba(255,255,255,0.05);
+    position: relative;
+  }
+
+  .mockup-bar {
+    background: rgba(255,255,255,0.03);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .dot-row { display: flex; gap: 7px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .dot.r { background: #ff5f57; }
+  .dot.y { background: #ffbd2e; }
+  .dot.g { background: #28c940; }
+
+  .mockup-url {
+    flex: 1;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 5px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text3);
+    text-align: center;
+  }
+
+  .mockup-body {
+    display: flex;
+    height: 340px;
+  }
+
+  .mockup-sidebar {
+    width: 180px;
+    background: rgba(0,0,0,0.2);
+    border-right: 1px solid var(--border);
+    padding: 20px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .mock-nav-item {
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--text3);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .mock-nav-item.active {
+    background: var(--amber-dim);
+    color: var(--amber);
+    border: 1px solid rgba(245,166,35,0.2);
+  }
+  .mock-nav-icon { font-size: 0.9rem; }
+
+  .mockup-main {
+    flex: 1;
+    padding: 24px;
+    overflow: hidden;
+  }
+
+  .mock-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .mock-title { font-size: 0.85rem; font-weight: 700; color: var(--text); }
+  .mock-sub { font-size: 0.68rem; color: var(--text3); margin-top: 2px; }
+
+  .mock-btn {
+    background: linear-gradient(135deg, var(--amber), #e8890f);
+    color: #0a0600;
+    padding: 6px 14px;
+    border-radius: 7px;
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+
+  .mock-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .mock-stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+  }
+
+  .mock-stat-val { font-size: 1.1rem; font-weight: 700; color: var(--text); }
+  .mock-stat-label { font-size: 0.62rem; color: var(--text3); margin-top: 2px; }
+
+  .mock-table-row {
+    display: grid;
+    grid-template-columns: 2fr 2.5fr 1.5fr 1fr;
+    padding: 8px 10px;
+    border-radius: 7px;
+    font-size: 0.67rem;
+    gap: 8px;
+    align-items: center;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .mock-table-row.header {
+    color: var(--text3);
+    font-weight: 600;
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .mock-table-row:not(.header) { color: var(--text2); }
+  .mock-table-row:not(.header):hover { background: var(--surface); }
+
+  .mock-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.6rem;
+    font-weight: 600;
+  }
+  .mock-badge.cs { background: var(--blue-dim); color: #93c5fd; }
+  .mock-badge.math { background: var(--teal-dim); color: #67e8f9; }
+  .mock-badge.biz { background: var(--amber-dim); color: var(--amber2); }
+
+  /* Floating cards */
+  .float-card {
+    position: absolute;
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 14px;
+    padding: 14px 18px;
+    box-shadow: var(--shadow);
+    animation: float 6s ease-in-out infinite alternate;
+    z-index: 2;
+  }
+
+  .float-card-1 {
+    bottom: 60px; left: -60px;
+    animation-delay: 0s;
+  }
+
+  .float-card-2 {
+    top: 80px; right: -50px;
+    animation-delay: -2s;
+  }
+
+  @keyframes float {
+    0% { transform: translateY(0) rotate(-1deg); }
+    100% { transform: translateY(-12px) rotate(1deg); }
+  }
+
+  .fc-label { font-size: 0.65rem; color: var(--text3); margin-bottom: 6px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+  .fc-val { font-size: 1.4rem; font-weight: 800; color: var(--text); }
+  .fc-change { font-size: 0.7rem; color: #4ade80; font-weight: 600; margin-top: 2px; }
+
+  /* ── FEATURES ── */
+  section { padding: 100px 5vw; position: relative; }
+
+  .section-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--amber);
+    margin-bottom: 16px;
+  }
+
+  .section-label::before {
+    content: '';
+    width: 20px;
+    height: 2px;
+    background: var(--amber);
+    border-radius: 2px;
+  }
+
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    margin-bottom: 56px;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .feature-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px 28px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    cursor: default;
+  }
+
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--amber-dim);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .feature-card:hover {
+    border-color: rgba(245,166,35,0.3);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+  }
+  .feature-card:hover::before { opacity: 1; }
+
+  .feature-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    margin-bottom: 20px;
+    position: relative;
+  }
+
+  .fi-amber { background: var(--amber-dim); border: 1px solid rgba(245,166,35,0.2); }
+  .fi-blue { background: var(--blue-dim); border: 1px solid rgba(59,130,246,0.2); }
+  .fi-teal { background: var(--teal-dim); border: 1px solid rgba(6,182,212,0.2); }
+  .fi-rose { background: rgba(244,63,94,0.1); border: 1px solid rgba(244,63,94,0.2); }
+
+  .feature-card h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    position: relative;
+  }
+
+  .feature-card p {
+    font-size: 0.875rem;
+    color: var(--text2);
+    line-height: 1.65;
+    position: relative;
+  }
+
+  /* ── ABOUT ── */
+  .about-section { background: var(--bg2); }
+
+  .about-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .about-visual {
+    position: relative;
+  }
+
+  .about-card-main {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    padding: 32px;
+    box-shadow: var(--shadow);
+  }
+
+  .stat-row {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 24px;
+  }
+
+  .stat-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .stat-item-label { font-size: 0.825rem; color: var(--text2); }
+  .stat-item-val { font-size: 0.825rem; font-weight: 700; color: var(--text); font-family: 'JetBrains Mono', monospace; }
+
+  .progress-bar {
+    height: 4px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--amber), var(--amber2));
+    border-radius: 99px;
+    transition: width 1.5s ease;
+  }
+
+  .about-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .about-list li {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+
+  .about-list-icon {
+    width: 40px;
+    height: 40px;
+    background: var(--amber-dim);
+    border: 1px solid rgba(245,166,35,0.2);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+
+  .about-list h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 4px; }
+  .about-list p { font-size: 0.85rem; color: var(--text2); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    padding: 60px 5vw 40px;
+  }
+
+  .footer-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .footer-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 40px;
+    margin-bottom: 48px;
+    flex-wrap: wrap;
+  }
+
+  .footer-brand p {
+    font-size: 0.85rem;
+    color: var(--text3);
+    max-width: 240px;
+    margin-top: 12px;
+    line-height: 1.65;
+  }
+
+  .footer-links h5 {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text3);
+    margin-bottom: 16px;
+  }
+
+  .footer-links ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .footer-links a {
+    font-size: 0.85rem;
+    color: var(--text2);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--text); }
+
+  .footer-bottom {
+    border-top: 1px solid var(--border);
+    padding-top: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .footer-copy { font-size: 0.8rem; color: var(--text3); }
+
+  .footer-mono {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--text3);
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── MOBILE NAV ── */
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 4px;
+  }
+  .hamburger span {
+    display: block;
+    width: 24px;
+    height: 2px;
+    background: var(--text2);
+    border-radius: 2px;
+    transition: all 0.3s;
+  }
+
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .mockup-wrapper { max-width: 100%; }
+    .float-card { display: none; }
+    .about-inner { grid-template-columns: 1fr; gap: 40px; }
+    .mockup-body { height: 220px; }
+    .mockup-sidebar { width: 130px; }
+    .btn-large { padding: 12px 20px; font-size: 0.875rem; }
+    .footer-top { flex-direction: column; gap: 32px; }
+    .mock-stats { grid-template-columns: repeat(3,1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="index.html" class="logo">
+    <div class="logo-icon">✦</div>
+    Edufy
+  </a>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="dashboard.html" target="_blank" rel="noopener">Dashboard</a></li>
+  </ul>
+  <div class="nav-cta">
+    <a href="dashboard.html" class="btn btn-ghost" target="_blank" rel="noopener">Dashboard</a>
+    <a href="dashboard.html" class="btn btn-primary" target="_blank" rel="noopener">Get Started</a>
+  </div>
+  <div class="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="hero-grid"></div>
+
+  <div class="badge">
+    <span class="badge-dot"></span>
+    Now Available — Student Management Platform
+  </div>
+
+  <h1>Manage Students <em>Smarter</em><br>with Edufy</h1>
+  <p class="hero-sub">A simple and modern platform to manage student records efficiently — built for educators who demand clarity.</p>
+
+  <div class="hero-cta">
+    <a href="dashboard.html" class="btn btn-primary btn-large">
+      ✦ &nbsp;Get Started
+    </a>
+    <a href="dashboard.html" class="btn btn-ghost btn-large">
+      Open Dashboard →
+    </a>
+  </div>
+
+  <div class="mockup-wrapper">
+    <div class="mockup-glow"></div>
+
+    <!-- Floating cards -->
+    <div class="float-card float-card-1">
+      <div class="fc-label">Total Students</div>
+      <div class="fc-val">248</div>
+      <div class="fc-change">↑ 12% this month</div>
+    </div>
+
+    <div class="float-card float-card-2">
+      <div class="fc-label">Active Courses</div>
+      <div class="fc-val">14</div>
+      <div class="fc-change">↑ 3 new added</div>
+    </div>
+
+    <div class="mockup">
+      <div class="mockup-bar">
+        <div class="dot-row">
+          <div class="dot r"></div>
+          <div class="dot y"></div>
+          <div class="dot g"></div>
+        </div>
+        <div class="mockup-url">app.edufy.io/dashboard</div>
+        <div style="width:60px"></div>
+      </div>
+      <div class="mockup-body">
+        <div class="mockup-sidebar">
+          <div style="font-size:0.65rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;padding:0 4px;">Menu</div>
+          <div class="mock-nav-item active"><span class="mock-nav-icon">⊞</span>Dashboard</div>
+          <div class="mock-nav-item"><span class="mock-nav-icon">👤</span>Students</div>
+          <div class="mock-nav-item"><span class="mock-nav-icon">📋</span>Records</div>
+          <div class="mock-nav-item"><span class="mock-nav-icon">🔍</span>Search</div>
+          <div class="mock-nav-item"><span class="mock-nav-icon">⚙</span>Settings</div>
+        </div>
+        <div class="mockup-main">
+          <div class="mock-header">
+            <div>
+              <div class="mock-title">Student Overview</div>
+              <div class="mock-sub">248 students enrolled</div>
+            </div>
+            <div class="mock-btn">+ Add Student</div>
+          </div>
+          <div class="mock-stats">
+            <div class="mock-stat">
+              <div class="mock-stat-val">248</div>
+              <div class="mock-stat-label">Total Students</div>
+            </div>
+            <div class="mock-stat">
+              <div class="mock-stat-val">14</div>
+              <div class="mock-stat-label">Courses</div>
+            </div>
+            <div class="mock-stat">
+              <div class="mock-stat-val">97%</div>
+              <div class="mock-stat-label">Data Accuracy</div>
+            </div>
+          </div>
+          <div class="mock-table-row header">
+            <span>Name</span><span>Email</span><span>Course</span><span>Action</span>
+          </div>
+          <div class="mock-table-row">
+            <span>Aria Chen</span><span>aria@edu.io</span>
+            <span><span class="mock-badge cs">CS</span></span>
+            <span style="color:var(--amber);font-size:0.65rem;font-weight:600;">Edit</span>
+          </div>
+          <div class="mock-table-row">
+            <span>Marcus Webb</span><span>m.webb@edu.io</span>
+            <span><span class="mock-badge math">Math</span></span>
+            <span style="color:var(--amber);font-size:0.65rem;font-weight:600;">Edit</span>
+          </div>
+          <div class="mock-table-row">
+            <span>Sofia Reyes</span><span>sofia@edu.io</span>
+            <span><span class="mock-badge biz">Business</span></span>
+            <span style="color:var(--amber);font-size:0.65rem;font-weight:600;">Edit</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div style="max-width:1100px;margin:0 auto;">
+    <div class="section-label reveal">Platform Features</div>
+    <div class="section-title reveal">Everything you need to<br>manage your students</div>
+
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <div class="feature-icon fi-amber">👤</div>
+        <h3>Add Students</h3>
+        <p>Quickly create and manage detailed student profiles with full validation and instant LocalStorage sync.</p>
+      </div>
+      <div class="feature-card reveal" style="transition-delay:0.1s">
+        <div class="feature-icon fi-blue">📋</div>
+        <h3>Manage Records</h3>
+        <p>Update student information efficiently with an intuitive inline editor and real-time feedback.</p>
+      </div>
+      <div class="feature-card reveal" style="transition-delay:0.2s">
+        <div class="feature-icon fi-teal">🔍</div>
+        <h3>Search Students</h3>
+        <p>Instantly find any student record by ID, name, or course — results appear as you type.</p>
+      </div>
+      <div class="feature-card reveal" style="transition-delay:0.3s">
+        <div class="feature-icon fi-rose">🗑</div>
+        <h3>Delete Records</h3>
+        <p>Remove outdated student records securely with confirmation prompts and smooth animations.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="about-section">
+  <div class="about-inner">
+    <div class="about-visual reveal">
+      <div class="about-card-main">
+        <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3);margin-bottom:6px;">Platform Metrics</div>
+        <div style="font-size:1.5rem;font-weight:800;color:var(--text);">Institution Overview</div>
+        <div class="stat-row">
+          <div>
+            <div class="stat-item">
+              <span class="stat-item-label">Data Organized</span>
+              <span class="stat-item-val">97%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:0%" data-width="97%"></div></div>
+          </div>
+          <div>
+            <div class="stat-item">
+              <span class="stat-item-label">Admin Efficiency</span>
+              <span class="stat-item-val">84%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:0%" data-width="84%"></div></div>
+          </div>
+          <div>
+            <div class="stat-item">
+              <span class="stat-item-label">Time Saved Weekly</span>
+              <span class="stat-item-val">12 hrs</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:0%" data-width="72%"></div></div>
+          </div>
+          <div>
+            <div class="stat-item">
+              <span class="stat-item-label">Search Accuracy</span>
+              <span class="stat-item-val">99.9%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:0%" data-width="99%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal" style="transition-delay:0.15s">
+      <div class="section-label">Why Edufy</div>
+      <div class="section-title" style="margin-bottom:40px;">Built for institutions<br>that demand clarity</div>
+      <ul class="about-list">
+        <li>
+          <div class="about-list-icon">📁</div>
+          <div>
+            <h4>Organize Student Data</h4>
+            <p>Centralize all student records in one clean, searchable interface. No spreadsheets, no confusion.</p>
+          </div>
+        </li>
+        <li>
+          <div class="about-list-icon">⚡</div>
+          <div>
+            <h4>Improve Efficiency</h4>
+            <p>Cut administrative overhead dramatically. Find, edit and update records in seconds, not minutes.</p>
+          </div>
+        </li>
+        <li>
+          <div class="about-list-icon">✨</div>
+          <div>
+            <h4>Simplify Administration</h4>
+            <p>An interface so intuitive, any staff member can use it on day one — zero training required.</p>
+          </div>
+        </li>
+        <li>
+          <div class="about-list-icon">⏱</div>
+          <div>
+            <h4>Save Time</h4>
+            <p>Real-time search, instant updates and smooth CRUD operations mean less time on admin work.</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="index.html" class="logo" style="margin-bottom:0">
+          <div class="logo-icon" style="width:30px;height:30px;font-size:0.9rem;">✦</div>
+          Edufy
+        </a>
+        <p>A premium student management platform for modern educational institutions.</p>
+      </div>
+      <div class="footer-links">
+        <h5>Platform</h5>
+        <ul>
+          <li><a href="index.html">Landing Page</a></li>
+          <li><a href="dashboard.html">Dashboard</a></li>
+          <li><a href="dashboard.html">Add Student</a></li>
+          <li><a href="dashboard.html">Search Records</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h5>Features</h5>
+        <ul>
+          <li><a href="#features">Student CRUD</a></li>
+          <li><a href="#features">Real-time Search</a></li>
+          <li><a href="#features">LocalStorage</a></li>
+          <li><a href="#about">About</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h5>Contact</h5>
+        <ul>
+          <li><a href="mailto:hello@edufy.io">hello@edufy.io</a></li>
+          <li><a href="#">Support</a></li>
+          <li><a href="#">Documentation</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2025 Edufy. All rights reserved.</span>
+      <span class="footer-mono">v1.0.0 — Built with ✦</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        // Animate progress bars
+        const bars = e.target.querySelectorAll('.progress-fill');
+        bars.forEach(bar => {
+          const w = bar.dataset.width;
+          setTimeout(() => { bar.style.width = w; }, 200);
+        });
+        // Also animate any bars inside the visible section
+        if (e.target.classList.contains('about-visual')) {
+          document.querySelectorAll('.progress-fill').forEach(bar => {
+            const w = bar.dataset.width;
+            setTimeout(() => { bar.style.width = w; }, 300);
+          });
+        }
+      }
+    });
+  }, { threshold: 0.15 });
+
+  reveals.forEach(el => observer.observe(el));
+
+  // Nav scroll effect
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').style.background =
+      window.scrollY > 20 ? 'rgba(6,10,18,0.95)' : 'rgba(6,10,18,0.8)';
+  });
+
+  function toggleMenu() {
+    // simple mobile toggle (extend as needed)
+    const links = document.querySelector('.nav-links');
+    links.style.display = links.style.display === 'flex' ? 'none' : 'flex';
+  }
+</script>
+</body>
+</html>

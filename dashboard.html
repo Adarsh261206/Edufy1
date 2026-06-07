@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edufy – Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #060a12;
+    --bg2: #0b1120;
+    --bg3: #111827;
+    --bg4: #1a2235;
+    --surface: rgba(255,255,255,0.04);
+    --surface2: rgba(255,255,255,0.07);
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.13);
+    --text: #f0f4ff;
+    --text2: #8a97b0;
+    --text3: #4d5a72;
+    --amber: #f5a623;
+    --amber2: #ffbe5c;
+    --amber-dim: rgba(245,166,35,0.12);
+    --amber-glow: rgba(245,166,35,0.25);
+    --blue: #3b82f6;
+    --blue-dim: rgba(59,130,246,0.12);
+    --teal: #06b6d4;
+    --teal-dim: rgba(6,182,212,0.1);
+    --red: #f43f5e;
+    --red-dim: rgba(244,63,94,0.1);
+    --green: #22c55e;
+    --sidebar-w: 240px;
+    --radius: 14px;
+    --radius-sm: 9px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.3);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── LAYOUT ── */
+  .app { display: flex; min-height: 100vh; }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 50;
+    transition: transform 0.3s ease;
+  }
+
+  .sidebar-logo {
+    padding: 24px 20px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+    text-decoration: none;
+  }
+
+  .logo-icon {
+    width: 34px; height: 34px;
+    background: linear-gradient(135deg, var(--amber), #e8890f);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    box-shadow: 0 4px 14px var(--amber-glow);
+    flex-shrink: 0;
+  }
+
+  .logo-text {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+
+  .sidebar-nav {
+    flex: 1;
+    padding: 16px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overflow-y: auto;
+  }
+
+  .nav-section-label {
+    font-size: 0.67rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text3);
+    padding: 10px 10px 6px;
+    margin-top: 8px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.15s;
+    border: 1px solid transparent;
+    text-decoration: none;
+    user-select: none;
+  }
+
+  .nav-item:hover {
+    background: var(--surface2);
+    color: var(--text);
+  }
+
+  .nav-item.active {
+    background: var(--amber-dim);
+    color: var(--amber);
+    border-color: rgba(245,166,35,0.2);
+    font-weight: 600;
+  }
+
+  .nav-item-icon { font-size: 1rem; flex-shrink: 0; }
+
+  .sidebar-footer {
+    padding: 16px 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .sidebar-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .user-avatar {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--amber), var(--blue));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .user-name { font-size: 0.8rem; font-weight: 600; color: var(--text); }
+  .user-role { font-size: 0.68rem; color: var(--text3); }
+
+  /* ── MAIN ── */
+  .main {
+    flex: 1;
+    margin-left: var(--sidebar-w);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    height: 64px;
+    background: rgba(11,17,32,0.9);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .hamburger-btn {
+    display: none;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 6px;
+    color: var(--text2);
+    flex-direction: column;
+    gap: 5px;
+  }
+  .hamburger-btn span {
+    display: block;
+    width: 22px; height: 2px;
+    background: currentColor;
+    border-radius: 2px;
+    transition: all 0.3s;
+  }
+
+  .page-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+
+  .search-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 14px;
+    width: 280px;
+    transition: all 0.2s;
+  }
+
+  .search-bar:focus-within {
+    border-color: var(--amber);
+    background: var(--surface2);
+    box-shadow: 0 0 0 3px var(--amber-dim);
+  }
+
+  .search-bar input {
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-size: 0.85rem;
+    width: 100%;
+    font-weight: 500;
+  }
+
+  .search-bar input::placeholder { color: var(--text3); font-weight: 400; }
+  .search-icon { color: var(--text3); font-size: 0.9rem; flex-shrink: 0; }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 0.825rem;
+    font-weight: 600;
+    font-family: 'Sora', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    text-decoration: none;
+    letter-spacing: 0.01em;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--amber), #e8890f);
+    color: #0a0600;
+    box-shadow: 0 3px 12px var(--amber-glow);
+  }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(245,166,35,0.35);
+  }
+
+  .btn-ghost {
+    background: var(--surface);
+    color: var(--text2);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { background: var(--surface2); color: var(--text); }
+
+  .btn-danger {
+    background: var(--red-dim);
+    color: var(--red);
+    border: 1px solid rgba(244,63,94,0.25);
+  }
+  .btn-danger:hover { background: rgba(244,63,94,0.18); }
+
+  .btn-sm { padding: 6px 12px; font-size: 0.775rem; }
+
+  /* ── WORKSPACE ── */
+  .workspace {
+    flex: 1;
+    padding: 32px 28px;
+    max-width: 1200px;
+    width: 100%;
+  }
+
+  /* ── STATS CARDS ── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 20px;
+    transition: all 0.2s;
+  }
+
+  .stat-card:hover {
+    border-color: var(--border2);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+  }
+
+  .stat-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 14px;
+  }
+
+  .stat-card-icon {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+  }
+
+  .si-amber { background: var(--amber-dim); }
+  .si-blue { background: var(--blue-dim); }
+  .si-teal { background: var(--teal-dim); }
+  .si-green { background: rgba(34,197,94,0.1); }
+
+  .stat-card-val {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .stat-card-label {
+    font-size: 0.78rem;
+    color: var(--text3);
+    font-weight: 500;
+    margin-top: 4px;
+  }
+
+  /* ── CONTENT PANEL ── */
+  .panel {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+
+  .panel-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .panel-title { font-size: 0.95rem; font-weight: 700; color: var(--text); }
+  .panel-sub { font-size: 0.78rem; color: var(--text3); margin-top: 2px; }
+
+  /* ── FORM ── */
+  .form-panel { display: none; }
+  .form-panel.open { display: block; animation: slideDown 0.3s ease; }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .form-grid {
+    padding: 24px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 18px;
+  }
+
+  .form-group { display: flex; flex-direction: column; gap: 7px; }
+
+  .form-label {
+    font-size: 0.775rem;
+    font-weight: 600;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .form-input, .form-select {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 11px 14px;
+    font-family: 'Sora', sans-serif;
+    font-size: 0.875rem;
+    color: var(--text);
+    outline: none;
+    transition: all 0.2s;
+    width: 100%;
+  }
+
+  .form-input:focus, .form-select:focus {
+    border-color: var(--amber);
+    background: var(--bg4);
+    box-shadow: 0 0 0 3px var(--amber-dim);
+  }
+
+  .form-input::placeholder { color: var(--text3); }
+  .form-select option { background: var(--bg3); color: var(--text); }
+
+  .form-input.error { border-color: var(--red); box-shadow: 0 0 0 3px var(--red-dim); }
+  .error-msg { font-size: 0.72rem; color: var(--red); margin-top: 3px; }
+
+  .form-actions {
+    padding: 0 24px 24px;
+    display: flex;
+    gap: 10px;
+  }
+
+  /* ── TABLE ── */
+  .table-wrapper {
+    overflow-x: auto;
+  }
+
+  .students-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+
+  .students-table thead th {
+    padding: 12px 20px;
+    text-align: left;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text3);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    background: rgba(0,0,0,0.15);
+  }
+
+  .students-table tbody tr {
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    transition: background 0.15s;
+  }
+
+  .students-table tbody tr:hover {
+    background: var(--surface);
+  }
+
+  .students-table tbody td {
+    padding: 14px 20px;
+    color: var(--text2);
+    vertical-align: middle;
+  }
+
+  .student-name {
+    font-weight: 600;
+    color: var(--text) !important;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .student-avatar {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 800;
+    flex-shrink: 0;
+    color: #fff;
+  }
+
+  .student-id {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--text3) !important;
+  }
+
+  .course-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 5px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .course-cs { background: var(--blue-dim); color: #93c5fd; border: 1px solid rgba(59,130,246,0.2); }
+  .course-math { background: var(--teal-dim); color: #67e8f9; border: 1px solid rgba(6,182,212,0.2); }
+  .course-business { background: var(--amber-dim); color: var(--amber2); border: 1px solid rgba(245,166,35,0.2); }
+  .course-science { background: rgba(34,197,94,0.1); color: #86efac; border: 1px solid rgba(34,197,94,0.2); }
+  .course-arts { background: rgba(168,85,247,0.1); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.2); }
+  .course-other { background: var(--surface2); color: var(--text2); border: 1px solid var(--border2); }
+
+  .action-btns { display: flex; gap: 6px; }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    padding: 80px 24px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .empty-illustration {
+    width: 100px; height: 100px;
+    background: var(--surface);
+    border: 2px dashed var(--border2);
+    border-radius: 24px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.5rem;
+    margin-bottom: 8px;
+    animation: pulse-border 3s ease infinite;
+  }
+
+  @keyframes pulse-border {
+    0%,100% { border-color: rgba(255,255,255,0.1); }
+    50% { border-color: rgba(245,166,35,0.4); }
+  }
+
+  .empty-title { font-size: 1.05rem; font-weight: 700; color: var(--text); }
+  .empty-sub { font-size: 0.85rem; color: var(--text2); max-width: 280px; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(6px);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    padding: 32px;
+    max-width: 420px;
+    width: 100%;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+    transform: scale(0.95) translateY(10px);
+    transition: transform 0.2s;
+  }
+
+  .modal-overlay.open .modal {
+    transform: scale(1) translateY(0);
+  }
+
+  .modal-icon {
+    width: 56px; height: 56px;
+    background: var(--red-dim);
+    border: 1px solid rgba(244,63,94,0.25);
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem;
+    margin-bottom: 20px;
+  }
+
+  .modal-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+  .modal-body { font-size: 0.875rem; color: var(--text2); margin-bottom: 24px; line-height: 1.6; }
+  .modal-student { font-weight: 600; color: var(--text); }
+
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+  /* ── EDIT MODAL ── */
+  .edit-modal {
+    max-width: 580px;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .edit-modal-header {
+    padding: 24px 28px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .edit-modal-title { font-size: 1rem; font-weight: 700; }
+  .edit-modal-close {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text2);
+    font-size: 1rem;
+    transition: all 0.15s;
+  }
+  .edit-modal-close:hover { background: var(--surface2); color: var(--text); }
+
+  .edit-modal-body {
+    padding: 24px 28px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .edit-modal-full { grid-column: 1 / -1; }
+
+  .edit-modal-footer {
+    padding: 18px 28px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  /* ── TOAST ── */
+  .toast-container {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+  }
+
+  .toast {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 12px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    min-width: 280px;
+    max-width: 360px;
+    pointer-events: all;
+    animation: toastIn 0.3s ease;
+    transition: opacity 0.3s, transform 0.3s;
+  }
+
+  .toast.removing {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .toast-icon {
+    width: 34px; height: 34px;
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  .toast-success .toast-icon { background: rgba(34,197,94,0.15); }
+  .toast-error .toast-icon { background: var(--red-dim); }
+  .toast-info .toast-icon { background: var(--blue-dim); }
+
+  .toast-title { font-size: 0.825rem; font-weight: 700; color: var(--text); }
+  .toast-msg { font-size: 0.775rem; color: var(--text2); margin-top: 2px; }
+
+  .toast-progress {
+    position: absolute;
+    bottom: 0; left: 0;
+    height: 2px;
+    background: var(--amber);
+    border-radius: 0 0 12px 12px;
+    animation: toastProgress 3s linear;
+    width: 0;
+  }
+
+  @keyframes toastProgress {
+    from { width: 100%; }
+    to { width: 0; }
+  }
+
+  /* ── SEARCH HIGHLIGHT ── */
+  .hl { background: rgba(245,166,35,0.25); border-radius: 3px; padding: 0 2px; color: var(--amber2); }
+
+  /* ── FILTER BAR ── */
+  .filter-bar {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .filter-chip {
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'Sora', sans-serif;
+  }
+
+  .filter-chip:hover { border-color: var(--border2); color: var(--text); }
+  .filter-chip.active {
+    background: var(--amber-dim);
+    border-color: rgba(245,166,35,0.3);
+    color: var(--amber);
+  }
+
+  .result-count {
+    margin-left: auto;
+    font-size: 0.775rem;
+    color: var(--text3);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ── AVATAR COLORS ── */
+  .av-1 { background: linear-gradient(135deg, #f5a623, #e8890f); }
+  .av-2 { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+  .av-3 { background: linear-gradient(135deg, #06b6d4, #0891b2); }
+  .av-4 { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+  .av-5 { background: linear-gradient(135deg, #22c55e, #16a34a); }
+  .av-6 { background: linear-gradient(135deg, #f43f5e, #e11d48); }
+  .av-7 { background: linear-gradient(135deg, #ec4899, #be185d); }
+  .av-8 { background: linear-gradient(135deg, #14b8a6, #0f766e); }
+
+  /* ── MOBILE ── */
+  @media (max-width: 900px) {
+    :root { --sidebar-w: 240px; }
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger-btn { display: flex; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .edit-modal-body { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 600px) {
+    .workspace { padding: 20px 16px; }
+    .topbar { padding: 0 16px; }
+    .search-bar { width: 180px; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .students-table thead th:nth-child(3),
+    .students-table tbody td:nth-child(3) { display: none; }
+    .students-table thead th:nth-child(4),
+    .students-table tbody td:nth-child(4) { display: none; }
+    .toast-container { bottom: 16px; right: 16px; left: 16px; }
+    .toast { min-width: unset; }
+  }
+
+  .sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 49;
+    display: none;
+  }
+  .sidebar-overlay.open { display: block; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <a href="index.html" class="sidebar-logo">
+      <div class="logo-icon">✦</div>
+      <span class="logo-text">Edufy</span>
+    </a>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Overview</div>
+      <div class="nav-item active" onclick="setPage('dashboard')">
+        <span class="nav-item-icon">⊞</span> Dashboard
+      </div>
+
+      <div class="nav-section-label">Students</div>
+      <div class="nav-item" onclick="setPage('students'); openForm()">
+        <span class="nav-item-icon">＋</span> Add Student
+      </div>
+      <div class="nav-item" onclick="setPage('students')">
+        <span class="nav-item-icon">👤</span> All Students
+      </div>
+      <div class="nav-item" onclick="setPage('students'); focusSearch()">
+        <span class="nav-item-icon">🔍</span> Search Records
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="user-avatar">A</div>
+        <div>
+          <div class="user-name">Admin User</div>
+          <div class="user-role">Institution Admin</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger-btn" onclick="toggleSidebar()" id="hamburgerBtn">
+          <span></span><span></span><span></span>
+        </button>
+        <div class="page-title" id="pageTitle">Dashboard</div>
+      </div>
+      <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="globalSearch" placeholder="Search students…" oninput="handleSearch(this.value)">
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-primary" onclick="setPage('students'); openForm()">
+          ＋ &nbsp;Add Student
+        </button>
+      </div>
+    </header>
+
+    <!-- WORKSPACE -->
+    <div class="workspace">
+
+      <!-- ── STATS ── -->
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <div>
+              <div class="stat-card-val" id="statTotal">0</div>
+              <div class="stat-card-label">Total Students</div>
+            </div>
+            <div class="stat-card-icon si-amber">👤</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <div>
+              <div class="stat-card-val" id="statCourses">0</div>
+              <div class="stat-card-label">Active Courses</div>
+            </div>
+            <div class="stat-card-icon si-blue">📚</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <div>
+              <div class="stat-card-val" id="statLatest">—</div>
+              <div class="stat-card-label">Latest Added</div>
+            </div>
+            <div class="stat-card-icon si-teal">✨</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <div>
+              <div class="stat-card-val" id="statSearch">0</div>
+              <div class="stat-card-label">Search Results</div>
+            </div>
+            <div class="stat-card-icon si-green">🔍</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── ADD STUDENT FORM ── -->
+      <div class="panel form-panel" id="formPanel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title" id="formPanelTitle">Add New Student</div>
+            <div class="panel-sub">Fill in all fields to create a student record</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="closeForm()">✕ &nbsp;Close</button>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input class="form-input" id="fName" placeholder="e.g. Aria Chen" oninput="clearError('fName')">
+            <span class="error-msg" id="fNameErr"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input class="form-input" id="fEmail" type="email" placeholder="aria@example.com" oninput="clearError('fEmail')">
+            <span class="error-msg" id="fEmailErr"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone Number</label>
+            <input class="form-input" id="fPhone" placeholder="+91 98765 43210" oninput="clearError('fPhone')">
+            <span class="error-msg" id="fPhoneErr"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Course</label>
+            <select class="form-select" id="fCourse">
+              <option value="">Select course…</option>
+              <option value="Computer Science">Computer Science</option>
+              <option value="Mathematics">Mathematics</option>
+              <option value="Business">Business</option>
+              <option value="Science">Science</option>
+              <option value="Arts">Arts</option>
+              <option value="Other">Other</option>
+            </select>
+            <span class="error-msg" id="fCourseErr"></span>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" onclick="submitForm()" id="formSubmitBtn">
+            ✓ &nbsp;Add Student
+          </button>
+          <button class="btn btn-ghost" onclick="resetForm()">Reset</button>
+        </div>
+      </div>
+
+      <!-- ── STUDENT TABLE ── -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Student Records</div>
+            <div class="panel-sub" id="tableSubLabel">All enrolled students</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="exportCSV()">⬇ &nbsp;Export CSV</button>
+        </div>
+        <div class="filter-bar" id="filterBar">
+          <button class="filter-chip active" onclick="setFilter('all', this)">All</button>
+          <button class="filter-chip" onclick="setFilter('Computer Science', this)">CS</button>
+          <button class="filter-chip" onclick="setFilter('Mathematics', this)">Math</button>
+          <button class="filter-chip" onclick="setFilter('Business', this)">Business</button>
+          <button class="filter-chip" onclick="setFilter('Science', this)">Science</button>
+          <button class="filter-chip" onclick="setFilter('Arts', this)">Arts</button>
+          <span class="result-count" id="resultCount"></span>
+        </div>
+        <div class="table-wrapper">
+          <table class="students-table">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>ID</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Course</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="studentTableBody">
+            </tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="emptyState" style="display:none;">
+          <div class="empty-illustration">👩‍🎓</div>
+          <div class="empty-title">No students yet</div>
+          <div class="empty-sub">Click "Add Student" to create your first student record and get started.</div>
+          <button class="btn btn-primary" style="margin-top:8px" onclick="openForm()">
+            ＋ &nbsp;Add First Student
+          </button>
+        </div>
+      </div>
+
+    </div><!-- /workspace -->
+  </main>
+</div>
+
+<!-- DELETE MODAL -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal">
+    <div class="modal-icon">🗑</div>
+    <div class="modal-title">Delete Student Record</div>
+    <div class="modal-body">
+      You're about to permanently delete <span class="modal-student" id="deleteStudentName"></span>'s record. This action cannot be undone and the data will be removed from local storage.
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeDeleteModal()">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">Delete Record</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal edit-modal">
+    <div class="edit-modal-header">
+      <div class="edit-modal-title">Edit Student Record</div>
+      <div class="edit-modal-close" onclick="closeEditModal()">✕</div>
+    </div>
+    <div class="edit-modal-body">
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input class="form-input" id="eName" placeholder="Full name" oninput="clearError('eName')">
+        <span class="error-msg" id="eNameErr"></span>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone Number</label>
+        <input class="form-input" id="ePhone" placeholder="Phone number" oninput="clearError('ePhone')">
+        <span class="error-msg" id="ePhoneErr"></span>
+      </div>
+      <div class="form-group edit-modal-full">
+        <label class="form-label">Email Address</label>
+        <input class="form-input" id="eEmail" type="email" placeholder="Email" oninput="clearError('eEmail')">
+        <span class="error-msg" id="eEmailErr"></span>
+      </div>
+      <div class="form-group edit-modal-full">
+        <label class="form-label">Course</label>
+        <select class="form-select" id="eCourse">
+          <option value="">Select course…</option>
+          <option value="Computer Science">Computer Science</option>
+          <option value="Mathematics">Mathematics</option>
+          <option value="Business">Business</option>
+          <option value="Science">Science</option>
+          <option value="Arts">Arts</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="edit-modal-footer">
+      <button class="btn btn-ghost" onclick="closeEditModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+/* ═══════════════════════════════════════════
+   EDUFY — Dashboard JS
+   localStorage-backed CRUD system
+═══════════════════════════════════════════ */
+
+const LS_KEY = 'edufy_students';
+let students = [];
+let editingId = null;
+let deletingId = null;
+let searchQuery = '';
+let activeFilter = 'all';
+
+// ── AVATAR COLORS ──
+const avColors = ['av-1','av-2','av-3','av-4','av-5','av-6','av-7','av-8'];
+function getAvColor(name) {
+  let h = 0;
+  for (let c of name) h = (h << 5) - h + c.charCodeAt(0);
+  return avColors[Math.abs(h) % avColors.length];
+}
+
+function initials(name) {
+  return name.split(' ').map(w=>w[0]||'').join('').toUpperCase().slice(0,2);
+}
+
+// ── COURSE BADGE CLASS ──
+function courseBadgeClass(course) {
+  const map = {
+    'Computer Science':'course-cs','Mathematics':'course-math',
+    'Business':'course-business','Science':'course-science',
+    'Arts':'course-arts'
+  };
+  return map[course] || 'course-other';
+}
+
+// ── GENERATE ID ──
+function genId() {
+  return 'EDU-' + Date.now().toString(36).toUpperCase().slice(-4) +
+    Math.random().toString(36).toUpperCase().slice(-2);
+}
+
+// ── LOAD / SAVE ──
+function load() {
+  try { students = JSON.parse(localStorage.getItem(LS_KEY)) || []; }
+  catch { students = []; }
+}
+
+function save() {
+  localStorage.setItem(LS_KEY, JSON.stringify(students));
+}
+
+// ── RENDER ──
+function render() {
+  updateStats();
+  renderTable();
+}
+
+function updateStats() {
+  const courses = new Set(students.map(s=>s.course).filter(Boolean));
+  document.getElementById('statTotal').textContent = students.length;
+  document.getElementById('statCourses').textContent = courses.size;
+  const latest = students[students.length - 1];
+  document.getElementById('statLatest').textContent = latest ? latest.name.split(' ')[0] : '—';
+  document.getElementById('statSearch').textContent = getFiltered().length;
+}
+
+function getFiltered() {
+  return students.filter(s => {
+    const q = searchQuery.toLowerCase();
+    const matchSearch = !q || [s.name, s.id, s.course, s.email]
+      .some(v => v && v.toLowerCase().includes(q));
+    const matchFilter = activeFilter === 'all' || s.course === activeFilter;
+    return matchSearch && matchFilter;
+  });
+}
+
+function hl(text, q) {
+  if (!q) return escHtml(text);
+  const re = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi');
+  return escHtml(text).replace(re, '<span class="hl">$1</span>');
+}
+
+function escHtml(str) {
+  const d = document.createElement('div');
+  d.textContent = str || '';
+  return d.innerHTML;
+}
+
+function renderTable() {
+  const tbody = document.getElementById('studentTableBody');
+  const emptyState = document.getElementById('emptyState');
+  const filtered = getFiltered();
+  const q = searchQuery.toLowerCase();
+
+  document.getElementById('resultCount').textContent =
+    filtered.length + ' / ' + students.length + ' records';
+
+  document.getElementById('tableSubLabel').textContent =
+    searchQuery ? `Results for "${searchQuery}"` : 'All enrolled students';
+
+  if (students.length === 0) {
+    tbody.innerHTML = '';
+    emptyState.style.display = 'flex';
+    return;
+  }
+
+  emptyState.style.display = 'none';
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `
+      <tr><td colspan="6" style="text-align:center;padding:48px;color:var(--text3);font-size:0.875rem;">
+        No students match your search or filter.
+      </td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(s => `
+    <tr>
+      <td>
+        <div class="student-name">
+          <div class="student-avatar ${getAvColor(s.name)}">${initials(s.name)}</div>
+          ${hl(s.name, q)}
+        </div>
+      </td>
+      <td class="student-id">${hl(s.id, q)}</td>
+      <td style="color:var(--text2)">${hl(s.email, q)}</td>
+      <td style="color:var(--text3);font-size:0.8rem">${escHtml(s.phone)}</td>
+      <td><span class="course-badge ${courseBadgeClass(s.course)}">${hl(s.course, q)}</span></td>
+      <td>
+        <div class="action-btns">
+          <button class="btn btn-ghost btn-sm" onclick="openEdit('${s.id}')">✎ Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="openDelete('${s.id}')">🗑</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ── FORM ──
+let formMode = 'add'; // 'add' | 'edit' (not used - edit uses modal)
+function openForm() {
+  const panel = document.getElementById('formPanel');
+  panel.classList.add('open');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function closeForm() {
+  document.getElementById('formPanel').classList.remove('open');
+  resetForm();
+}
+
+function resetForm() {
+  ['fName','fEmail','fPhone','fCourse'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.value = ''; el.classList.remove('error'); }
+  });
+  ['fNameErr','fEmailErr','fPhoneErr','fCourseErr'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = '';
+  });
+}
+
+function clearError(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.remove('error');
+  const errEl = document.getElementById(id + 'Err');
+  if (errEl) errEl.textContent = '';
+}
+
+function setError(id, msg) {
+  const el = document.getElementById(id);
+  if (el) el.classList.add('error');
+  const errEl = document.getElementById(id + 'Err');
+  if (errEl) errEl.textContent = msg;
+}
+
+function validateEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function submitForm() {
+  const name = document.getElementById('fName').value.trim();
+  const email = document.getElementById('fEmail').value.trim();
+  const phone = document.getElementById('fPhone').value.trim();
+  const course = document.getElementById('fCourse').value;
+
+  let valid = true;
+  if (!name) { setError('fName', 'Full name is required'); valid = false; }
+  if (!email) { setError('fEmail', 'Email is required'); valid = false; }
+  else if (!validateEmail(email)) { setError('fEmail', 'Enter a valid email address'); valid = false; }
+  if (!phone) { setError('fPhone', 'Phone number is required'); valid = false; }
+  if (!course) { setError('fCourse', 'Please select a course'); valid = false; }
+
+  if (!valid) return;
+
+  // Check duplicate email
+  if (students.some(s => s.email.toLowerCase() === email.toLowerCase())) {
+    setError('fEmail', 'A student with this email already exists');
+    return;
+  }
+
+  const student = { id: genId(), name, email, phone, course, created: Date.now() };
+  students.push(student);
+  save();
+  resetForm();
+  closeForm();
+  render();
+  toast('success', '🎉 Student Added', `${name} has been added successfully.`);
+}
+
+// ── SEARCH ──
+function handleSearch(val) {
+  searchQuery = val.trim();
+  render();
+}
+
+function focusSearch() {
+  document.getElementById('globalSearch').focus();
+}
+
+// ── FILTER ──
+function setFilter(course, btn) {
+  activeFilter = course;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+// ── DELETE ──
+function openDelete(id) {
+  deletingId = id;
+  const s = students.find(s => s.id === id);
+  document.getElementById('deleteStudentName').textContent = s?.name || '';
+  document.getElementById('deleteModal').classList.add('open');
+}
+
+function closeDeleteModal() {
+  document.getElementById('deleteModal').classList.remove('open');
+  deletingId = null;
+}
+
+function confirmDelete() {
+  const s = students.find(s => s.id === deletingId);
+  students = students.filter(s => s.id !== deletingId);
+  save();
+  closeDeleteModal();
+  render();
+  toast('error', '🗑 Deleted', `${s?.name || 'Student'}'s record has been removed.`);
+}
+
+// ── EDIT ──
+function openEdit(id) {
+  const s = students.find(s => s.id === id);
+  if (!s) return;
+  editingId = id;
+  document.getElementById('eName').value = s.name;
+  document.getElementById('eEmail').value = s.email;
+  document.getElementById('ePhone').value = s.phone;
+  document.getElementById('eCourse').value = s.course;
+  document.getElementById('editModal').classList.add('open');
+}
+
+function closeEditModal() {
+  document.getElementById('editModal').classList.remove('open');
+  editingId = null;
+}
+
+function saveEdit() {
+  const name = document.getElementById('eName').value.trim();
+  const email = document.getElementById('eEmail').value.trim();
+  const phone = document.getElementById('ePhone').value.trim();
+  const course = document.getElementById('eCourse').value;
+
+  let valid = true;
+  if (!name) { setError('eName', 'Name required'); valid = false; }
+  if (!email) { setError('eEmail', 'Email required'); valid = false; }
+  else if (!validateEmail(email)) { setError('eEmail', 'Invalid email'); valid = false; }
+  if (!phone) { setError('ePhone', 'Phone required'); valid = false; }
+  if (!valid) return;
+
+  // Check duplicate email (excluding self)
+  if (students.some(s => s.email.toLowerCase() === email.toLowerCase() && s.id !== editingId)) {
+    setError('eEmail', 'Email already in use');
+    return;
+  }
+
+  const idx = students.findIndex(s => s.id === editingId);
+  if (idx > -1) {
+    students[idx] = { ...students[idx], name, email, phone, course };
+    save();
+  }
+
+  closeEditModal();
+  render();
+  toast('info', '✏️ Updated', `${name}'s record has been updated.`);
+}
+
+// ── TOAST ──
+function toast(type, title, msg) {
+  const container = document.getElementById('toastContainer');
+  const el = document.createElement('div');
+  el.className = `toast toast-${type}`;
+  el.style.position = 'relative';
+  el.innerHTML = `
+    <div class="toast-icon">${type === 'success' ? '✓' : type === 'error' ? '✕' : 'ℹ'}</div>
+    <div>
+      <div class="toast-title">${title}</div>
+      <div class="toast-msg">${msg}</div>
+    </div>
+    <div class="toast-progress"></div>
+  `;
+  container.appendChild(el);
+
+  setTimeout(() => {
+    el.classList.add('removing');
+    setTimeout(() => el.remove(), 350);
+  }, 3200);
+}
+
+// ── EXPORT CSV ──
+function exportCSV() {
+  const filtered = getFiltered();
+  if (!filtered.length) { toast('error', 'No Data', 'No students to export.'); return; }
+  const rows = [['ID','Name','Email','Phone','Course'],
+    ...filtered.map(s => [s.id, s.name, s.email, s.phone, s.course])];
+  const csv = rows.map(r => r.map(v => `"${v}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'edufy-students.csv'; a.click();
+  URL.revokeObjectURL(url);
+  toast('success', '⬇ Exported', `${filtered.length} records exported.`);
+}
+
+// ── SIDEBAR ──
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('open');
+}
+
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+}
+
+// ── PAGE (simplified — single page dashboard) ──
+function setPage(page) {
+  document.getElementById('pageTitle').textContent =
+    page === 'dashboard' ? 'Dashboard' : 'Students';
+  closeSidebar();
+  // update active nav
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (page === 'dashboard') document.querySelectorAll('.nav-item')[0].classList.add('active');
+  else document.querySelectorAll('.nav-item')[1].classList.add('active');
+}
+
+// Close modals on overlay click
+document.getElementById('deleteModal').addEventListener('click', function(e) {
+  if (e.target === this) closeDeleteModal();
+});
+document.getElementById('editModal').addEventListener('click', function(e) {
+  if (e.target === this) closeEditModal();
+});
+
+// ── KEYBOARD ──
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeDeleteModal();
+    closeEditModal();
+    closeForm();
+  }
+});
+
+// ── INIT ──
+load();
+render();
+</script>
+</body>
+</html>
